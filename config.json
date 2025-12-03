@@ -1,0 +1,7 @@
+{
+  "discord_token": "",
+  "host": "127.0.0.1",
+  "port": 5000,
+  "debug": false,
+  "log_level": "INFO"
+}
