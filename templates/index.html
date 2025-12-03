@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discord Channel Permission Manager</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container mt-4">
+        <div class="header">
+            <h1><i class="fas fa-shield-alt me-2"></i>Discord Channel Permission Manager</h1>
+            <div>
+                <span id="bot-status" class="status-indicator status-offline me-2" title="Bot Status"></span>
+                <span>Bot Status: <span id="bot-status-text">Offline</span></span>
+            </div>
+        </div>
+
+        <!-- Configuration Card -->
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-cog me-2"></i>Configuration
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="form-group">
+                            <label for="discord-token" class="form-label">Discord Bot Token</label>
+                            <input type="password" class="form-control" id="discord-token" placeholder="Enter your Discord bot token">
+                            <div class="form-text">Your token is stored locally and never sent to external servers.</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 d-flex align-items-end">
+                        <button id="save-token-btn" class="btn btn-primary">Save Token</button>
+                    </div>
+                </div>
+                
+                <div id="config-alert" class="alert hidden" role="alert"></div>
+            </div>
+        </div>
+
+        <!-- Server Selection -->
+        <div class="card hidden" id="server-selection-card">
+            <div class="card-header">
+                <i class="fas fa-server me-2"></i>Select Server
+            </div>
+            <div class="card-body">
+                <div class="form-group">
+                    <label for="guild-select" class="form-label">Choose a Discord Server</label>
+                    <select class="form-select" id="guild-select">
+                        <option value="">Loading servers...</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="nav-tabs mt-4 hidden" id="main-nav">
+            <div class="nav-tab active" data-tab="dashboard">
+                <i class="fas fa-th-large me-1"></i>Dashboard
+            </div>
+            <div class="nav-tab" data-tab="channels">
+                <i class="fas fa-hashtag me-1"></i>Channel Permissions
+            </div>
+            <div class="nav-tab" data-tab="bulk">
+                <i class="fas fa-bolt me-1"></i>Bulk Editor
+            </div>
+            <div class="nav-tab" data-tab="templates">
+                <i class="fas fa-clone me-1"></i>Templates
+            </div>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div class="tab-content" id="dashboard-tab">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="card bg-dark text-white text-center">
+                                <div class="card-body">
+                                    <i class="fas fa-hashtag fa-2x mb-2"></i>
+                                    <h5 id="total-channels">0</h5>
+                                    <p class="card-text">Total Channels</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-dark text-white text-center">
+                                <div class="card-body">
+                                    <i class="fas fa-users fa-2x mb-2"></i>
+                                    <h5 id="total-roles">0</h5>
+                                    <p class="card-text">Total Roles</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-dark text-white text-center">
+                                <div class="card-body">
+                                    <i class="fas fa-user fa-2x mb-2"></i>
+                                    <h5 id="total-members">0</h5>
+                                    <p class="card-text">Total Members</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-dark text-white text-center">
+                                <div class="card-body">
+                                    <i class="fas fa-layer-group fa-2x mb-2"></i>
+                                    <h5 id="total-categories">0</h5>
+                                    <p class="card-text">Total Categories</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <h5>Quick Actions</h5>
+                        <div class="row mt-3">
+                            <div class="col-md-3">
+                                <div class="card">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-edit fa-2x text-primary mb-2"></i>
+                                        <h6>Channel Editor</h6>
+                                        <p class="text-muted small">Edit permissions for individual channels</p>
+                                        <button class="btn btn-outline-primary btn-sm">Go</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-bolt fa-2x text-warning mb-2"></i>
+                                        <h6>Bulk Editor</h6>
+                                        <p class="text-muted small">Apply permissions to multiple channels</p>
+                                        <button class="btn btn-outline-warning btn-sm">Go</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-clone fa-2x text-success mb-2"></i>
+                                        <h6>Templates</h6>
+                                        <p class="text-muted small">Save and apply permission templates</p>
+                                        <button class="btn btn-outline-success btn-sm">Go</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-infinity fa-2x text-info mb-2"></i>
+                                        <h6>Category Manager</h6>
+                                        <p class="text-muted small">Manage category inheritance</p>
+                                        <button class="btn btn-outline-info btn-sm">Go</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Channels Tab -->
+        <div class="tab-content hidden" id="channels-tab">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="fas fa-hashtag me-2"></i>Channel Permissions</span>
+                    <div>
+                        <button class="btn btn-sm btn-outline-secondary me-2">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                        <button class="btn btn-sm btn-primary">
+                            <i class="fas fa-plus"></i> New Permission Override
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="search-box">
+                                <input type="text" class="search-input" id="channel-search" placeholder="Search channels...">
+                                <i class="fas fa-search search-icon"></i>
+                            </div>
+                            
+                            <div class="channel-tree" id="channel-tree">
+                                <!-- Channel tree will be populated by JavaScript -->
+                                <div class="text-center text-muted py-5">
+                                    <i class="fas fa-spinner fa-spin fa-2x mb-2"></i>
+                                    <p>Loading channels...</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-8">
+                            <div id="channel-permissions-view">
+                                <div class="text-center text-muted py-5">
+                                    <i class="fas fa-info-circle fa-2x mb-2"></i>
+                                    <p>Select a channel to view and edit permissions</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bulk Editor Tab -->
+        <div class="tab-content hidden" id="bulk-tab">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-bolt me-2"></i>Bulk Permission Editor
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Select multiple channels and apply the same permissions to all of them at once.
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">Select Channels</label>
+                                <div class="form-control h-100" style="overflow-y: auto; max-height: 300px;">
+                                    <!-- Channel checkboxes will be added here -->
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" value="" id="channel1">
+                                        <label class="form-check-label" for="channel1">#general</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" value="" id="channel2">
+                                        <label class="form-check-label" for="channel2">#announcements</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">Select Target (Role/User)</label>
+                                <select class="form-select mb-3">
+                                    <option>Everyone</option>
+                                    <option>Moderators</option>
+                                    <option>Members</option>
+                                </select>
+                                
+                                <label class="form-label">Permissions to Apply</label>
+                                <div class="form-control h-100" style="overflow-y: auto; max-height: 200px;">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" value="" id="perm1">
+                                        <label class="form-check-label" for="perm1">View Channel</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" value="" id="perm2">
+                                        <label class="form-check-label" for="perm2">Send Messages</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-3">
+                        <button class="btn btn-success">
+                            <i class="fas fa-paper-plane me-1"></i>Apply Permissions
+                        </button>
+                        <button class="btn btn-outline-secondary">
+                            <i class="fas fa-eye me-1"></i>Preview Changes
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Templates Tab -->
+        <div class="tab-content hidden" id="templates-tab">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="fas fa-clone me-2"></i>Permission Templates</span>
+                    <button class="btn btn-primary">
+                        <i class="fas fa-plus me-1"></i>New Template
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Description</th>
+                                    <th>Permissions</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="templates-list">
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted">
+                                        <i class="fas fa-spinner fa-spin me-2"></i>Loading templates...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
